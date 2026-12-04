@@ -1,0 +1,17 @@
+[package]
+name = "ShutdownIfSilent"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+slint = "1.19"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+pulseaudio = "0.3"
+futures = { version = "0.3", default-features = false, features = ["executor"] }
+
+[target.'cfg(windows)'.dependencies]
+cpal = "0.18"
+
+[build-dependencies]
+slint-build = "1.19"

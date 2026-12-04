@@ -1,0 +1,121 @@
+// Main window: a radial dial showing the seconds of silence left before shutdown.
+export component AppWindow inherits Window {
+    // Seconds remaining (fractional, for a smooth arc).
+    in property <float> remaining: 45;
+    // Status line, e.g. which device is being monitored, or an error.
+    in property <string> status: "Connecting to audio…";
+    in property <bool> listening: false;
+
+    title: "Shutdown If Silent";
+    preferred-width: 380px;
+    preferred-height: 460px;
+    min-width: 300px;
+    min-height: 380px;
+    background: #1e1f24;
+
+    property <color> accent: !listening ? #8a8f98 : remaining < 10 ? #ef5350 : remaining < 20 ? #ffb74d : #4caf7d;
+    // One full rotation of the dial = 60 seconds.
+    property <angle> sweep: clamp(root.remaining, 0, 60) / 60 * 360deg;
+
+    VerticalLayout {
+        padding: 20px;
+        spacing: 14px;
+        alignment: center;
+
+        Text {
+            text: "Seconds of silence until OS shutdown.";
+            color: #e6e6e6;
+            font-size: 18px;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+
+        dial := Rectangle {
+            property <length> size: min(self.width, self.height);
+            min-height: 280px;
+            vertical-stretch: 1;
+
+            face := Rectangle {
+                width: dial.size;
+                height: dial.size;
+                border-radius: self.width / 2;
+                background: #2a2c33;
+
+                // 60 tick marks, one per second; longer marks every 5 seconds.
+                for i in 60: Rectangle {
+                    property <angle> a: i * 6deg;
+                    property <bool> major: Math.mod(i, 5) == 0;
+                    property <length> r: face.width / 2 * 0.80;
+                    property <length> dot: major ? face.width * 0.022 : face.width * 0.012;
+                    width: self.dot;
+                    height: self.dot;
+                    border-radius: self.dot / 2;
+                    x: face.width / 2 + self.r * Math.sin(self.a) - self.dot / 2;
+                    y: face.height / 2 - self.r * Math.cos(self.a) - self.dot / 2;
+                    background: i < root.remaining ? root.accent : #44474f;
+                }
+
+                // Progress arc, clockwise from 12 o'clock.
+                if root.remaining > 0.01: Path {
+                    width: face.width;
+                    height: face.height;
+                    viewbox-width: 200;
+                    viewbox-height: 200;
+                    stroke: root.accent;
+                    stroke-width: face.width * 0.035;
+                    MoveTo { x: 100; y: 8; }
+                    ArcTo {
+                        radius-x: 92;
+                        radius-y: 92;
+                        large-arc: root.sweep > 180deg;
+                        sweep: true;
+                        x: 100 + 92 * Math.sin(root.sweep);
+                        y: 100 - 92 * Math.cos(root.sweep);
+                    }
+                }
+
+                // Hand.
+                Rectangle {
+                    property <length> len: face.width / 2 * 0.62;
+                    width: face.width * 0.012;
+                    height: self.len;
+                    x: face.width / 2 - self.width / 2;
+                    y: face.height / 2 - self.len;
+                    background: root.accent;
+                    transform-origin: { x: self.width / 2, y: self.height };
+                    transform-rotation: root.sweep;
+                }
+
+                Rectangle {
+                    width: face.width * 0.36;
+                    height: self.width;
+                    border-radius: self.width / 2;
+                    background: #1e1f24;
+                    border-width: 2px;
+                    border-color: root.accent;
+
+                    Text {
+                        x: 0;
+                        y: 0;
+                        width: parent.width;
+                        height: parent.height;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                        text: Math.ceil(root.remaining);
+                        color: #f2f2f2;
+                        font-size: face.width * 0.13;
+                        font-weight: 700;
+                    }
+                }
+            }
+        }
+
+        Text {
+            text: root.status;
+            color: root.listening ? #9aa0a6 : #ffb74d;
+            font-size: 12px;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+    }
+}
