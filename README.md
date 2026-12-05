@@ -4,6 +4,10 @@
 
 App created with Opus 5.5 in a single prompt. Code not modified after. Tested on both Linux and Windows 11.
 
+# Alternate to the GUI App
+
+I had a user report that the audio playing was not detected on Windows. You may want to try using the standalone ShutdownIfSilent.ps1 PowerShell script instead if that happens. ShutdownIfSilent.ps1 was my first attempt at this before writing the Rust app.
+
 ## What it does
 
 Listens to your default audio **output** device and shuts the computer down after 45 seconds of continuous silence. Handy for falling asleep to music, a podcast, or a video. A countdown dial shows how long is left, and any sound resets it.
